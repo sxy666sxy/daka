@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta name="AIGC" content="{&quot;Label&quot;:&quot;1&quot;,&quot;ContentProducer&quot;:&quot;CherryStudio&quot;,&quot;ProduceID&quot;:&quot;01a29f98-6445-72dc-b2be-a96e76efd781&quot;,&quot;ReservedCode1&quot;:&quot;&quot;,&quot;ContentPropagator&quot;:&quot;CherryStudio&quot;,&quot;PropagateID&quot;:&quot;01a29f98-6445-72dc-b2be-a96e76efd781&quot;,&quot;ReservedCode2&quot;:&quot;&quot;}"><meta name="author" content="Cherry Studio">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f6f7">
+<meta name="description" content="极简每日打卡：点一下就记录，数据只保存在本机。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="打卡">
+<title>每日打卡</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+:root{--bg:#f6f6f7;--card:#fff;--text:#1c1c1e;--sub:#8e8e93;--accent:#ff6b4a;--accent-soft:#ffe9e3;--line:#ececee}
+@media (prefers-color-scheme:dark){:root{--bg:#0f0f11;--card:#1c1c1f;--text:#f2f2f5;--sub:#8e8e93;--accent:#ff7a5c;--accent-soft:#3a211b;--line:#2a2a2e}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 24px);display:flex;justify-content:center}
+.app{width:100%;max-width:420px}
+.header{display:flex;align-items:flex-start;justify-content:space-between;margin:0 4px 14px}
+.title{margin:0;font-size:20px;font-weight:700;letter-spacing:.5px;cursor:pointer}
+.title:active{opacity:.6}
+.date{font-size:13px;color:var(--sub);margin-top:3px}
+.gear{width:36px;height:36px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:17px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.gear:active{background:var(--accent-soft)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center}
+.stat b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat span{font-size:11px;color:var(--sub)}
+.checkWrap{display:flex;flex-direction:column;align-items:center;gap:10px;margin:6px 0 20px}
+.ring{--p:0;width:198px;height:198px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:conic-gradient(var(--accent) calc(var(--p) * 1%),var(--line) 0);transition:background .3s ease}
+.check{width:178px;height:178px;border-radius:50%;border:none;cursor:pointer;background:var(--card);color:var(--text);box-shadow:0 8px 24px rgba(0,0,0,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:transform .15s ease,background .25s ease,color .25s ease,box-shadow .25s ease}
+.check:active{transform:scale(.95)}
+.check.done{background:linear-gradient(145deg,#ff8a5c,#ff5a3c);color:#fff;box-shadow:0 12px 30px rgba(255,90,60,.35)}
+.check-main{font-size:26px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums}
+.check-sub{font-size:12px;opacity:.7}
+.check.done .check-sub{opacity:.9}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.06)}100%{transform:scale(1)}}
+.check.pop{animation:pop .35s ease}
+.subline{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--sub)}
+.undo{background:none;border:none;color:var(--accent);font-size:13px;padding:4px 6px;cursor:pointer;visibility:hidden}
+.undo.show{visibility:visible}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 10px}
+.calHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.calTitle{font-size:15px;font-weight:600;cursor:pointer}
+.nav{display:flex;gap:6px}
+.nav button{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--text);font-size:15px;line-height:1;cursor:pointer}
+.nav button:active{background:var(--accent-soft)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);font-size:11px;color:var(--sub);text-align:center;margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cell{position:relative;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:13px;border-radius:10px;font-variant-numeric:tabular-nums}
+.cell i{position:absolute;right:4px;bottom:2px;font-style:normal;font-size:9px;line-height:1;opacity:.9}
+.cell.done{background:var(--accent);color:#fff;font-weight:600}
+.cell.today{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.cell.done.today{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.85)}
+.cell.future{color:var(--sub);opacity:.5}
+.cell.blank{visibility:hidden}
+.foot{display:flex;justify-content:space-between;align-items:center;margin:14px 4px 0;font-size:12px;color:var(--sub)}
+.link{background:none;border:none;color:var(--accent);font-size:12px;padding:6px 4px;cursor:pointer}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:20}
+.mask.show{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--card);border-radius:22px 22px 0 0;padding:18px 18px calc(env(safe-area-inset-bottom) + 22px);transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);max-width:480px;margin:0 auto}
+.sheet.show{transform:translateY(0)}
+.sheetHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.sheet h2{margin:0;font-size:16px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:none}
+.row .label{font-size:14px}
+.row .hint{font-size:11px;color:var(--sub);margin-top:3px;line-height:1.4}
+input[type=text],input[type=time]{font:inherit;font-size:14px;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:right;max-width:150px}
+input[type=time]{max-width:112px}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:17px;line-height:1;cursor:pointer}
+.stepper b{min-width:24px;text-align:center;font-variant-numeric:tabular-nums}
+.remBox{display:flex;align-items:center;gap:6px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 28px);transform:translate(-50%,20px);background:rgba(28,28,30,.94);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:all .25s ease;z-index:30;max-width:80vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div>
+      <h1 class="title" id="title">每日打卡</h1>
+      <div class="date" id="dateLabel"></div>
+    </div>
+    <button class="gear" id="gear" aria-label="设置">⚙</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="sStreak">0</b><span>连续天数</span></div>
+    <div class="stat"><b id="sMonth">0</b><span>本月完成</span></div>
+    <div class="stat"><b id="sTotal">0</b><span>累计完成</span></div>
+  </div>
+
+  <div class="checkWrap">
+    <div class="ring" id="ring">
+      <button class="check" id="checkBtn" aria-pressed="false">
+        <span class="check-main" id="btnMain">打卡</span>
+        <span class="check-sub" id="btnSub">轻点完成今天</span>
+      </button>
+    </div>
+    <div class="subline">
+      <span id="todayInfo">今日 0 / 1 次</span>
+      <button class="undo" id="undoBtn">撤销一次</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="calHead">
+      <div class="calTitle" id="calTitle"></div>
+      <div class="nav">
+        <button id="prev" aria-label="上个月">‹</button>
+        <button id="next" aria-label="下个月">›</button>
+      </div>
+    </div>
+    <div class="week"><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div><div>日</div></div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="foot">
+    <span>数据只保存在本机浏览器</span>
+    <button class="link" id="footExport">导出备份</button>
+  </div>
+</div>
+
+<div class="mask" id="mask"></div>
+<div class="sheet" id="sheet">
+  <div class="sheetHead">
+    <h2>设置</h2>
+    <button class="link" id="sheetDone">完成</button>
+  </div>
+  <div class="row">
+    <div class="label">习惯名称</div>
+    <input type="text" id="nameInput" maxlength="20" placeholder="每日打卡">
+  </div>
+  <div class="row">
+    <div><div class="label">每日目标次数</div><div class="hint">达到目标即算当天完成</div></div>
+    <div class="stepper"><button id="minus" aria-label="减少">−</button><b id="targetVal">1</b><button id="plus" aria-label="增加">+</button></div>
+  </div>
+  <div class="row">
+    <div><div class="label">提醒时间</div><div class="hint" id="remHint">仅在应用打开时生效</div></div>
+    <div class="remBox"><input type="time" id="remInput"><button class="link" id="remClear">关闭</button></div>
+  </div>
+  <div class="row">
+    <div><div class="label">备份</div><div class="hint">数据只存本机，换设备请用备份</div></div>
+    <div class="remBox"><button class="link" id="exportBtn">导出</button><button class="link" id="importBtn">导入</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<noscript>需要开启 JavaScript 才能使用打卡功能。</noscript>
+<script>
+(function(){
+  var KEY='daily-checkin-v2', OLD='daily-checkin-v1';
+  var state={name:'每日打卡',target:1,counts:{},reminder:''};
+
+  function isKey(v){return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)}
+  function pad(n){return n<10?'0'+n:''+n}
+  function keyOf(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+  function $(id){return document.getElementById(id)}
+
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(raw){
+      var s=JSON.parse(raw);
+      if(s&&typeof s==='object'){
+        if(typeof s.name==='string'&&s.name.trim()) state.name=s.name.trim();
+        if(typeof s.target==='number'&&s.target>=1) state.target=Math.min(50,Math.floor(s.target));
+        if(typeof s.reminder==='string'&&/^\d{2}:\d{2}$/.test(s.reminder)) state.reminder=s.reminder;
+        if(s.counts&&typeof s.counts==='object'){
+          Object.keys(s.counts).forEach(function(k){
+            var v=s.counts[k];
+            if(isKey(k)&&typeof v==='number'&&v>0) state.counts[k]=Math.floor(v);
+          });
+        }
+      }
+    }else{
+      var old=JSON.parse(localStorage.getItem(OLD)||'null');
+      if(old&&typeof old==='object'){
+        if(typeof old.name==='string'&&old.name.trim()) state.name=old.name.trim();
+        if(Array.isArray(old.days)) old.days.forEach(function(k){ if(isKey(k)) state.counts[k]=1; });
+      }
+    }
+  }catch(e){}
+
+  var today=new Date(), todayKey=keyOf(today);
+  var viewYear=today.getFullYear(), viewMonth=today.getMonth();
+  var remTimer=null, toastTimer=null;
+  var btn=$('checkBtn'), btnMain=$('btnMain'), btnSub=$('btnSub');
+
+  function countOf(k){return state.counts[k]||0}
+  function doneOf(k){return countOf(k)>=state.target}
+
+  function toast(msg){
+    var t=$('toast'); t.textContent=msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove('show')},1900);
+  }
+
+  function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){ toast('保存失败：浏览器存储不可用'); } }
+
+  function fmtDate(d){
+    var w=['日','一','二','三','四','五','六'][d.getDay()];
+    return (d.getMonth()+1)+'月'+d.getDate()+'日 周'+w;
+  }
+
+  function calcStreak(){
+    var d=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+    if(!doneOf(keyOf(d))) d.setDate(d.getDate()-1);
+    var n=0;
+    while(doneOf(keyOf(d))){ n++; d.setDate(d.getDate()-1); }
+    return n;
+  }
+
+  function renderCalendar(){
+    $('calTitle').textContent=viewYear+'年'+(viewMonth+1)+'月';
+    var offset=(new Date(viewYear,viewMonth,1).getDay()+6)%7;
+    var total=new Date(viewYear,viewMonth+1,0).getDate();
+    var html='';
+    for(var i=0;i<offset;i++) html+='<div class="cell blank"></div>';
+    for(var d=1;d<=total;d++){
+      var k=viewYear+'-'+pad(viewMonth+1)+'-'+pad(d);
+      var c=countOf(k);
+      var cls='cell';
+      if(doneOf(k)) cls+=' done';
+      if(k===todayKey) cls+=' today';
+      if(k>todayKey) cls+=' future';
+      var badge=(c>1||(state.target>1&&c>0))?'<i>'+c+'</i>':'';
+      html+='<div class="'+cls+'">'+d+badge+'</div>';
+    }
+    $('grid').innerHTML=html;
+  }
+
+  function render(){
+    var c=countOf(todayKey), done=doneOf(todayKey);
+    var p=Math.min(100,Math.round(c/state.target*100));
+    $('ring').style.setProperty('--p',p);
+    btn.classList.toggle('done',done);
+    btn.setAttribute('aria-pressed',done?'true':'false');
+    btnMain.textContent=state.target===1?(done?'已打卡':'打卡'):(c+'/'+state.target);
+    btnSub.textContent=done?'今天已完成':'轻点完成今天';
+    $('todayInfo').textContent='今日 '+c+' / '+state.target+' 次';
+    $('undoBtn').classList.toggle('show',c>0);
+    $('sStreak').textContent=calcStreak();
+    $('sTotal').textContent=Object.keys(state.counts).filter(doneOf).length;
+    var prefix=todayKey.slice(0,7);
+    $('sMonth').textContent=Object.keys(state.counts).filter(function(k){return k.indexOf(prefix)===0&&doneOf(k)}).length;
+    $('title').textContent=state.name;
+    $('dateLabel').textContent=fmtDate(today);
+    renderCalendar();
+  }
+
+  function pop(){ btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
+
+  function addOne(){
+    var c=countOf(todayKey);
+    if(c>=99){ toast('今天已经记够多啦'); return; }
+    state.counts[todayKey]=c+1;
+    save();
+    viewYear=today.getFullYear(); viewMonth=today.getMonth();
+    render();
+    var now=state.counts[todayKey];
+    if(now===state.target) toast('目标完成，打卡成功！');
+    else if(now>state.target) toast('已完成，额外 +1（'+now+'/'+state.target+'）');
+    else toast('已记录 '+now+' / '+state.target+' 次');
+    try{ if(navigator.vibrate) navigator.vibrate(now===state.target?25:12); }catch(e){}
+    pop();
+  }
+
+  function undo(){
+    var c=countOf(todayKey);
+    if(c<=0) return;
+    if(c===1) delete state.counts[todayKey]; else state.counts[todayKey]=c-1;
+    save(); render(); toast('已撤销一次');
+  }
+
+  function scheduleReminder(){
+    clearTimeout(remTimer); remTimer=null;
+    if(!state.reminder) return;
+    var parts=state.reminder.split(':');
+    var h=parseInt(parts[0],10), m=parseInt(parts[1],10);
+    if(isNaN(h)||isNaN(m)) return;
+    var now=new Date();
+    var t=new Date(now.getFullYear(),now.getMonth(),now.getDate(),h,m,0,0);
+    if(t<=now) t.setDate(t.getDate()+1);
+    remTimer=setTimeout(fireReminder, t-now);
+  }
+
+  function fireReminder(){
+    var k=keyOf(new Date());
+    if(!doneOf(k)){
+      var need=Math.max(1,state.target-countOf(k));
+      var body='「'+state.name+'」今天还差 '+need+' 次，别忘了打卡';
+      if(typeof Notification!=='undefined'&&Notification.permission==='granted'){
+        try{ new Notification('该打卡啦 ⏰',{body:body,icon:'icon.svg',tag:'daily-checkin'}); }catch(e){}
+      }
+      toast('⏰ 该打卡啦：今天还差 '+need+' 次');
+    }
+    scheduleReminder();
+  }
+
+  function askNotify(){
+    if(typeof Notification==='undefined') return;
+    if(Notification.permission!=='default') return;
+    try{
+      var p=Notification.requestPermission();
+      if(p&&p.then) p.then(updateRemHint);
+    }catch(e){}
+  }
+
+  function updateRemHint(){
+    var el=$('remHint');
+    if(!state.reminder){ el.textContent='仅在应用打开时生效'; return; }
+    if(typeof Notification==='undefined'){ el.textContent='当前环境不支持系统通知，仅在应用内提示'; return; }
+    if(Notification.permission==='granted') el.textContent='到点通知（应用需保持打开）';
+    else if(Notification.permission==='denied') el.textContent='通知被拒绝，仅在应用内提示';
+    else el.textContent='到点提示（应用需保持打开）';
+  }
+
+  function syncSheet(){
+    $('nameInput').value=state.name;
+    $('targetVal').textContent=state.target;
+    $('remInput').value=state.reminder||'';
+    $('remClear').style.display=state.reminder?'inline-block':'none';
+    updateRemHint();
+  }
+  function openSheet(){ syncSheet(); $('mask').classList.add('show'); $('sheet').classList.add('show'); }
+  function closeSheet(){ $('mask').classList.remove('show'); $('sheet').classList.remove('show'); }
+
+  btn.addEventListener('click',addOne);
+  $('undoBtn').addEventListener('click',undo);
+  $('gear').addEventListener('click',openSheet);
+  $('title').addEventListener('click',openSheet);
+  $('mask').addEventListener('click',closeSheet);
+  $('sheetDone').addEventListener('click',closeSheet);
+
+  $('nameInput').addEventListener('change',function(){
+    var v=this.value.trim().slice(0,20);
+    state.name=v||'每日打卡';
+    save(); render(); syncSheet();
+  });
+
+  function setTarget(v){
+    v=Math.max(1,Math.min(50,v));
+    state.target=v; save(); render(); syncSheet();
+  }
+  $('minus').addEventListener('click',function(){ setTarget(state.target-1) });
+  $('plus').addEventListener('click',function(){ setTarget(state.target+1) });
+
+  $('remInput').addEventListener('change',function(){
+    state.reminder=this.value||'';
+    save(); scheduleReminder(); syncSheet();
+    if(state.reminder) askNotify();
+  });
+  $('remClear').addEventListener('click',function(){
+    state.reminder=''; save(); scheduleReminder(); syncSheet();
+  });
+
+  function exportData(){
+    var text=JSON.stringify({app:'daily-checkin',version:2,name:state.name,target:state.target,counts:state.counts,reminder:state.reminder,exportedAt:new Date().toISOString()},null,2);
+    function fallback(){
+      try{
+        var a=document.createElement('a');
+        var url=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+        a.href=url; a.download='打卡备份.json';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){URL.revokeObjectURL(url)},1000);
+        toast('已生成备份文件');
+      }catch(e){ toast('导出失败'); }
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){toast('备份已复制到剪贴板')},fallback);
+    }else fallback();
+  }
+  $('exportBtn').addEventListener('click',exportData);
+  $('footExport').addEventListener('click',exportData);
+
+  $('importBtn').addEventListener('click',function(){
+    var txt=prompt('粘贴备份 JSON：');
+    if(!txt) return;
+    try{
+      var d=JSON.parse(txt);
+      if(!d||typeof d!=='object') throw new Error('bad');
+      var counts={};
+      if(d.counts&&typeof d.counts==='object'){
+        Object.keys(d.counts).forEach(function(k){
+          var v=d.counts[k];
+          if(isKey(k)&&typeof v==='number'&&v>0) counts[k]=Math.floor(v);
+        });
+      }else if(Array.isArray(d.days)){
+        d.days.forEach(function(k){ if(isKey(k)) counts[k]=1; });
+      }else throw new Error('bad');
+      state.counts=counts;
+      if(typeof d.name==='string'&&d.name.trim()) state.name=d.name.trim();
+      if(typeof d.target==='number'&&d.target>=1) state.target=Math.min(50,Math.floor(d.target));
+      if(typeof d.reminder==='string'&&/^\d{2}:\d{2}$/.test(d.reminder)) state.reminder=d.reminder;
+      save(); scheduleReminder(); render(); syncSheet(); toast('导入成功');
+    }catch(e){ toast('导入失败：内容不是有效的备份'); }
+  });
+
+  $('prev').addEventListener('click',function(){ viewMonth--; if(viewMonth<0){viewMonth=11;viewYear--} renderCalendar(); });
+  $('next').addEventListener('click',function(){ viewMonth++; if(viewMonth>11){viewMonth=0;viewYear++} renderCalendar(); });
+  $('calTitle').addEventListener('click',function(){ viewYear=today.getFullYear(); viewMonth=today.getMonth(); renderCalendar(); });
+
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden&&keyOf(new Date())!==todayKey) location.reload();
+  });
+
+  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+    window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  }
+
+  render();
+  scheduleReminder();
+})();
+</script>
+</body>
+</html>
